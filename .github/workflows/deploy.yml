@@ -39,7 +39,7 @@ jobs:
       - name: Upload production-ready build files
         uses: actions/upload-artifact@v7
         with:
-          name: production-files
+          name: github-pages
           path: ./frontend/dist
 
   deploy:
@@ -52,7 +52,7 @@ jobs:
       - name: Download artifact
         uses: actions/download-artifact@v8
         with:
-          name: production-files
+          name: github-pages
           path: ./frontend/dist
 
       - name: Deploy to GitHub Pages
