@@ -14,6 +14,10 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
   };
 }
 window.scrollTo = () => {};
+// jsdom has no object URLs either.
+let blobN = 0;
+URL.createObjectURL ??= () => `blob:test/${++blobN}`;
+URL.revokeObjectURL ??= () => {};
 
 afterEach(() => {
   cleanup();
