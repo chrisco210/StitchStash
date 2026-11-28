@@ -1,8 +1,6 @@
 # Stitch Stash
 
-A needlepoint pattern library, thread stash tracker and shopping list, built for Safari on iPad (Add to Home Screen).
-
-This repo starts as an exact export of the claude.ai version of the app (`index.html`, one self-contained file: HTML, CSS and JS). We are rebuilding it as a standalone app with a React frontend and a Rust backend, hosted on AWS. The app will no longer depend on claude.ai for sign-in, storage or the Claude API.
+A needlepoint pattern library, thread stash tracker and shopping list.
 
 ## Decided
 
@@ -62,27 +60,6 @@ AWS infrastructure:
 - [ ] Import the claude.ai export
 - [ ] `manifest.json` and icon for the Home Screen
 
-## Where the old backend plugs in
-
-All of these are in the `<script>` block of `index.html`. Line numbers are as of the initial export. Use this table to find the code to port.
-
-| Line(s)                      | What it does now                                             | What replaces it                                 |
-| ---------------------------- | ------------------------------------------------------------ | ------------------------------------------------ |
-| 499–503                      | `claude.use('user' \| 'db' \| 'assets' \| 'sample')` at boot | Passkey sign-in + init of the new backend        |
-| 504                          | `db.collection('data/users/' + uid)`                         | A per-user collection/table                      |
-| 505–509                      | `S.col.onSnapshot(...)` live sync of all docs                | Initial load + some form of sync (open decision) |
-| 217                          | `S.col.doc(id).set(data)` save                               | Upsert a document by id                          |
-| 218                          | `S.col.doc(id).delete()`                                     | Delete a document by id                          |
-| 202, 208                     | `'/_blob/' + id` file URLs                                   | URL from the storage service                     |
-| 332, 337, 388                | `S.assets.upload(file)` → `{id, contentType}`                | Upload to storage, return an id                  |
-| 333, 337, 340, 343, 390, 452 | `S.assets.delete(id)`                                        | Delete from storage                              |
-| 412                          | `S.sample.limits()` → `{images:{maxCount}}`                  | Constant (e.g. 6) or a server endpoint           |
-| 437                          | `S.sample.json(prompt, {signal, images})` → parsed JSON      | Backend endpoint that calls the Anthropic API    |
-
-The app reads availability as feature flags: if `S.assets` is null the upload buttons are disabled; if `S.sample` is null the "Read threads from pattern" button is hidden. So each piece can be brought back one at a time.
-
-Opening `index.html` outside claude.ai shows the banner "Sign in to claude.ai to save your library" and saves nothing.
-
 ## Data model
 
 Every item is one JSON document with an `id` and a `kind`:
@@ -92,12 +69,3 @@ Every item is one JSON document with an `id` and a `kind`:
 - `folder` (id `f-<hash>`): `key, coverId, fit ("contain"|"cover"), bg ("#rrggbb")`
 
 `status` is one of `Wishlist`, `Not started`, `In progress`, `Needs finishing`, `Finished`. Threads are matched by brand + number, ignoring case.
-
-## Security note
-
-The "Read threads from pattern" feature calls the Anthropic API with your own key. **Never put the API key in the frontend or anywhere in this repo.** Only the backend should read it.
-
-## External dependencies
-
-- Google Fonts (DM Serif Display, Nunito Sans)
-- pdf.js 3.11.174 from cdnjs (loaded on demand for covers and thread reading)
