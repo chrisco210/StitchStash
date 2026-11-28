@@ -37,7 +37,7 @@ jobs:
         run: npm run build
 
       - name: Upload production-ready build files
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-pages-artifact@v7
         with:
           name: github-pages
           path: ./frontend/dist
@@ -49,12 +49,6 @@ jobs:
     if: github.ref == 'refs/heads/main'
 
     steps:
-      - name: Download artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: github-pages
-          path: ./frontend/dist
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
