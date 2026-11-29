@@ -1,10 +1,12 @@
 use axum::{Router, routing::get};
-use lambda_http::{Error, IntoResponse, Request, RequestExt, service_fn};
+use lambda_http::Error;
 
 use crate::{args::Args, routes::threads::threads};
 use clap::Parser;
 mod args;
 mod routes;
+
+const LOCAL_ADDR: &str = "127.0.0.1:3000";
 
 fn router() -> axum::Router {
     Router::new()
@@ -13,28 +15,22 @@ fn router() -> axum::Router {
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
+    tracing_subscriber::fmt()
+        .with_max_level(tracing::Level::INFO)
+        .with_ansi(false)
+        .init();
     let args = Args::parse();
 
     let router = router();
 
     if args.local_listener {
-        let l = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
+        tracing::info!("Started server on local listener {LOCAL_ADDR}");
+        let l = tokio::net::TcpListener::bind(LOCAL_ADDR).await?;
         axum::serve(l, router).await?
     } else {
+        tracing::info!("Started lambda handler");
         lambda_http::run(router).await?;
     }
 
     Ok(())
-}
-
-async fn hello(request: Request) -> Result<impl IntoResponse, std::convert::Infallible> {
-    let _context = request.lambda_context_ref();
-
-    Ok(format!(
-        "hello {}",
-        request
-            .query_string_parameters_ref()
-            .and_then(|params| params.first("name"))
-            .unwrap_or_else(|| "stranger")
-    ))
 }
