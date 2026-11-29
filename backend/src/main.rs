@@ -14,7 +14,7 @@ const LOCAL_ADDR: &str = "127.0.0.1:3000";
 
 fn session_store(args: &Args) -> impl SessionStore + Clone {
     match args.session_store {
-        args::SessionStore::File => MemoryStore::default(),
+        args::SessionStore::Memory => MemoryStore::default(),
         args::SessionStore::DynamoDb => todo!(),
     }
 }
@@ -35,7 +35,7 @@ fn router(args: &Args) -> axum::Router {
 #[tokio::main]
 async fn main() -> Result<(), Error> {
     tracing_subscriber::fmt()
-        .with_max_level(tracing::Level::INFO)
+        .with_max_level(tracing::Level::TRACE)
         .with_ansi(false)
         .init();
     let args = Args::parse();

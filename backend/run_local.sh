@@ -1,1 +1,1 @@
-RUST_BACKTRACE=1 RUST_LOG=debug cargo run -- --local-listener
+RUST_BACKTRACE=1 RUST_LOG=debug cargo run -- --local-listener --session-store memory
