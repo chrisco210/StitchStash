@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+axum = "0.8.9"
+clap = { version = "4.6.10", features = ["derive"] }
 lambda_http = "1.3.2"
+tokio = "1.54.1"
 tower-sessions = "0.15.0"
 webauthn-rs = "0.6.2"
