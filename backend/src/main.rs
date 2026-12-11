@@ -4,7 +4,7 @@ use tower_sessions::{
     Expiry, MemoryStore, SessionManagerLayer, SessionStore, cookie::time::Duration,
 };
 
-use crate::{args::Args, routes::threads::threads};
+use crate::{args::Args, auth::session_store::DynamoSessionStore, routes::threads};
 use clap::Parser;
 mod args;
 mod auth;
@@ -12,24 +12,24 @@ mod routes;
 
 const LOCAL_ADDR: &str = "127.0.0.1:3000";
 
-fn session_store(args: &Args) -> impl SessionStore + Clone {
-    match args.session_store {
-        args::SessionStore::Memory => MemoryStore::default(),
-        args::SessionStore::DynamoDb => todo!(),
-    }
-}
-
-fn router(args: &Args) -> axum::Router {
-    let session_layer = SessionManagerLayer::new(session_store(args))
+fn session_layer<T: SessionStore + Clone>(args: &Args, store: T) -> SessionManagerLayer<T> {
+    SessionManagerLayer::new(store)
         .with_secure(false)
         .with_expiry(Expiry::OnInactivity(Duration::new(
             args.session_expiry_secs.into(),
             0,
-        )));
+        )))
+}
 
-    Router::new()
-        .route("/thread", get(threads))
-        .layer(session_layer)
+fn router(args: &Args) -> axum::Router {
+    match args.session_store {
+        args::SessionStoreType::Memory => Router::new()
+            .route("/thread", get(threads::threads))
+            .layer(session_layer(args, MemoryStore::default())),
+        args::SessionStoreType::DynamoDb => Router::new()
+            .route("/thread", get(threads::threads))
+            .layer(session_layer(args, DynamoSessionStore::new())),
+    }
 }
 
 #[tokio::main]
