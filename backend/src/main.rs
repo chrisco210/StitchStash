@@ -9,6 +9,7 @@ use clap::Parser;
 mod args;
 mod auth;
 mod routes;
+mod storage;
 
 const LOCAL_ADDR: &str = "127.0.0.1:3000";
 
