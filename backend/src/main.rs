@@ -4,7 +4,7 @@ use tower_sessions::{
     Expiry, MemoryStore, SessionManagerLayer, SessionStore, cookie::time::Duration,
 };
 
-use crate::{args::Args, auth::session_store::DynamoSessionStore, routes::threads};
+use crate::{args::Args, storage::session_store::DynamoSessionStore, routes::threads};
 use clap::Parser;
 mod args;
 mod auth;
