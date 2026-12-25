@@ -2,9 +2,10 @@ use async_trait::async_trait;
 
 pub mod session;
 pub mod user;
+pub mod session_store;
 
 #[async_trait]
-pub trait StorageBackend {
+pub trait PasskeyStorageBackend {
     type Error;
     type Key;
 

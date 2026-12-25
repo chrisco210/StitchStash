@@ -9,6 +9,7 @@ axum = "0.8.9"
 clap = { version = "4.6.10", features = ["derive"] }
 lambda_http = "1.3.2"
 serde = "1.0.230"
+thiserror = "2.0.21"
 tokio = "1.54.1"
 tower-sessions = {version = "0.15.0", features = ["memory-store"]}
 tracing = "0.1.44"

@@ -1,14 +1,14 @@
 use uuid::Uuid;
 
-use crate::storage::user::User;
+use crate::storage::user::UserIdentity;
 
 pub struct Session {
     id: Uuid,
-    user: User,
+    user: UserIdentity,
 }
 
 impl Session {
-    fn new(user: User) -> Self {
+    fn new(user: UserIdentity) -> Self {
         Self {
             id: Uuid::new_v4(),
             user,

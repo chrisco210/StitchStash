@@ -288,6 +288,7 @@ dependencies = [
  "clap",
  "lambda_http",
  "serde",
+ "thiserror 2.0.21",
  "tokio",
  "tower-sessions",
  "tracing",
