@@ -16,3 +16,7 @@ tracing = "0.1.44"
 tracing-subscriber = "0.3.23"
 uuid = "1.29.3"
 webauthn-rs = "0.6.2"
+
+[dev-dependencies]
+mockall = "0.15"
+webauthn-authenticator-rs = { version = "0.6", features = ["softpasskey"] }

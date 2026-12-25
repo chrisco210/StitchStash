@@ -9,6 +9,16 @@ pub struct UserIdentity {
 }
 
 impl UserIdentity {
+    #[cfg(test)]
+    pub fn new_for_test(id: Uuid, email: &str) -> Self {
+        Self {
+            id,
+            email: email.to_owned(),
+            given_name: "Test".to_owned(),
+            family_name: "User".to_owned(),
+        }
+    }
+
     pub fn id(&self) -> &Uuid {
         &self.id
     }
