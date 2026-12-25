@@ -44,10 +44,9 @@ where
 
     async fn complete_registration(
         &self,
-        user_id: UserIdentity,
         credential: &RegisterPublicKeyCredential,
     ) -> Result<Passkey, PasskeyError> {
-        let registration_state = self.storage.get_registration(user_id).await?;
+        let registration_state = self.storage.get_registration().await?;
 
         self.webauthn
             .finish_passkey_registration(credential, &registration_state)
@@ -105,9 +104,9 @@ mod tests {
         let mut storage = MockPasskeyStorageBackend::new();
         storage
             .expect_get_registration()
-            .with(eq(user.clone()))
+            .with()
             .once()
-            .return_once(move |_| Ok(registration));
+            .return_once(move || Ok(registration));
         storage
     }
 
@@ -166,9 +165,8 @@ mod tests {
             });
         storage
             .expect_get_registration()
-            .with(eq(user.clone()))
             .once()
-            .returning(move |_| Ok(stored.lock().unwrap().clone().unwrap()));
+            .returning(move || Ok(stored.lock().unwrap().clone().unwrap()));
         let backend = PasskeyBackend {
             storage,
             webauthn: &webauthn,
@@ -176,10 +174,7 @@ mod tests {
 
         let challenge = backend.start_registration(user.clone()).await.unwrap();
         let credential = register(challenge, origin());
-        let passkey = backend
-            .complete_registration(user, &credential)
-            .await
-            .unwrap();
+        let passkey = backend.complete_registration(&credential).await.unwrap();
 
         assert_eq!(passkey.cred_id().as_slice(), credential.raw_id.as_slice());
     }
@@ -196,7 +191,7 @@ mod tests {
             webauthn: &webauthn,
         };
 
-        let result = backend.complete_registration(user, &credential).await;
+        let result = backend.complete_registration(&credential).await;
 
         assert!(result.is_err());
     }
@@ -212,7 +207,7 @@ mod tests {
             webauthn: &webauthn,
         };
 
-        let result = backend.complete_registration(user, &credential).await;
+        let result = backend.complete_registration(&credential).await;
 
         assert!(result.is_err());
     }

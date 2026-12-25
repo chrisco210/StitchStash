@@ -19,8 +19,5 @@ pub trait PasskeyStorageBackend {
         registration: PasskeyRegistration,
     ) -> Result<(), Self::Error>;
 
-    async fn get_registration(
-        &self,
-        user_identity: UserIdentity,
-    ) -> Result<PasskeyRegistration, Self::Error>;
+    async fn get_registration(&self) -> Result<PasskeyRegistration, Self::Error>;
 }
